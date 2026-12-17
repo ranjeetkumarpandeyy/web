@@ -2,7 +2,7 @@
 // L Love, O Longing, F Friendship, G Gratitude, R Regret, X Grief, H Hope
 (function(){
 const punjabi = `
-Gurleen|F|Mummy still calls the chipped blue mug ‘Gurleen wala cup.’ Three houses and one kitchen renovation later, apparently you still live here.
+Supriya|F|Mummy still calls the chipped blue mug ‘Gurleen wala cup.’ Three houses and one kitchen renovation later, apparently you still live here.
 Ekam|R|ਉਸ ਦਿਨ ਤੂੰ ਪੁੱਛਿਆ ਸੀ, ‘ਚਾਹ ਪੀਣੀ ਏ?’ I said I had a train to catch. It was the first time in my life I got to the station early. I wish I’d had the chai.
 Harnoor|L|You fold my dupatta corner to corner while arguing with me. I have started leaving it crumpled, and picking small fights. Please never notice.
 Jasleen|O|The Activa you taught me on has been sold. I still slow down at the gurdwara turn, waiting for you to scream “brake, pagal!” No one else has ever trusted my brakes so little.
