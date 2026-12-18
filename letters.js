@@ -2,8 +2,8 @@
 // L Love, O Longing, F Friendship, G Gratitude, R Regret, X Grief, H Hope
 (function(){
 const punjabi = `
-Ekam|R|ਉਸ ਦਿਨ ਤੂੰ ਪੁੱਛਿਆ ਸੀ, ‘ਚਾਹ ਪੀਣੀ ਏ?’ I said I had a train to catch. It was the first time in my life I got to the station early. I wish I’d had the chai.
-Harnoor|L|You fold my dupatta corner to corner while arguing with me. I have started leaving it crumpled, and picking small fights. Please never notice.
+Appi|R|ਉਸ ਦਿਨ ਤੂੰ ਪੁੱਛਿਆ ਸੀ, ‘ਚਾਹ ਪੀਣੀ ਏ?’ I said I had a train to catch. It was the first time in my life I got to the station early. I wish I’d had the chai.
+Pandey|L|You fold my dupatta corner to corner while arguing with me. I have started leaving it crumpled, and picking small fights. Please never notice.
 Jasleen|O|The Activa you taught me on has been sold. I still slow down at the gurdwara turn, waiting for you to scream “brake, pagal!” No one else has ever trusted my brakes so little.
 Arshdeep|F|You owe me 340 rupees from the canteen. I don’t want it. I want an excuse to call you in Brampton. Pick up on Sunday, even if it’s late there.
 Mehar|H|You’re only three, and you call every bird a kaan. Masi hopes you stay this sure of yourself, even after someone corrects you. Keep that stubbornness for bigger things.

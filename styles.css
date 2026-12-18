@@ -76,3 +76,9 @@ dialog[open]{animation:open .5s cubic-bezier(.2,.9,.3,1.3)}@keyframes open{from{
 .still *{animation:none!important;transition:none!important}.still .grid .card{opacity:1}.still .petals,.still .flight{display:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.grid .card{opacity:1}.petals,.flight,.motion{display:none}}
 html,body{overflow-x:clip}
+
+.pic{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin:0 0 14px;border:6px solid #fffaec;box-shadow:0 3px 8px #0003;rotate:-1.2deg;background:#e7dcc3}
+.v1 .pic,.v3 .pic{rotate:1deg}
+.song{background:var(--plum);color:#fff;border:0;border-radius:20px;padding:5px 14px;margin:0 12px 10px 0;cursor:pointer}
+.embed{display:block;width:100%;height:152px;border:0;margin:0 0 12px}.embed.yt{height:auto;aspect-ratio:16/9}
+.thumb{display:flex;align-items:center;gap:12px}.thumb img{width:84px;height:64px;object-fit:cover;border:3px solid #fffaec;box-shadow:0 2px 5px #0003}

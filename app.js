@@ -3,6 +3,25 @@ const FEELINGS = ["Love","Longing","Friendship","Gratitude","Regret","Grief","Ho
 const KEY = "ddk-letters-v1";
 const C = window.DDK_CONFIG, live = !!(C.supabaseUrl && C.supabaseKey), mod = C.moderation !== false;
 const hdr = {apikey:C.supabaseKey, Authorization:"Bearer " + C.supabaseKey};
+function parseSong(u) {
+  try {
+    const x = new URL(String(u).trim()), h = x.hostname.replace(/^(www|m|music)\./, ""); let id;
+    if (x.protocol !== "https:") return null;
+    if (h === "youtu.be") id = x.pathname.slice(1); else if (h === "youtube.com") id = x.searchParams.get("v");
+    if (id && /^[\w-]{11}$/.test(id)) return {src:"https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1", yt:true};
+    const m = h === "open.spotify.com" && x.pathname.match(/\/(track|album|playlist)\/(\w{22})/);
+    if (m) return {src:"https://open.spotify.com/embed/" + m[1] + "/" + m[2]};
+  } catch (e) {}
+  return null;
+}
+const fixRemote = l => l && {...l, photo:/^[0-9a-f-]{36}\.jpg$/.test(l.photo_path || "") ? C.supabaseUrl + "/storage/v1/object/public/letter-photos/" + l.photo_path : null, song:parseSong(l.song_url) ? l.song_url : null};
+const shrink = file => new Promise((ok, no) => {
+  const img = new Image(), u = URL.createObjectURL(file);
+  img.onload = () => { const s = Math.min(1, 1200 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(u); c.toBlob(b => b ? ok(b) : no(), "image/jpeg", .8); };
+  img.onerror = no; img.src = u;
+});
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function loadMine() {
@@ -26,7 +45,7 @@ const Petals = () => h("div", {className:"petals", "aria-hidden":true}, Array.fr
   h("i", {key:i, style:{left:(i*47%100)+"%", animationDuration:(9+i%7*2)+"s", animationDelay:-(i*1.7)+"s", scale:String(.6+(i%4)*.2)}})));
 
 function Card({letter, fresh}) {
-  const ref = useRef();
+  const ref = useRef(), [play, setPlay] = useState(false), sg = letter.song && parseSong(letter.song);
   useLayoutEffect(() => {
     const el = ref.current, wrap = el.parentNode;
     const size = () => wrap.style.gridRowEnd = "span " + Math.ceil((el.offsetHeight + parseFloat(getComputedStyle(wrap).paddingTop) + 26) / 4);
@@ -41,6 +60,9 @@ function Card({letter, fresh}) {
     h("span", {className:"to"}, "To"),
     h("h3", {dir:"auto"}, letter.name),
     h("p", {className:"msg", dir:"auto"}, letter.message),
+    letter.photo && h("img", {className:"pic", src:letter.photo, alt:"A photo shared with this letter", loading:"lazy"}),
+    sg && (play ? h("iframe", {className:"embed" + (sg.yt ? " yt" : ""), src:sg.src, title:"Song for " + letter.name, allow:"autoplay; encrypted-media", loading:"lazy"})
+      : h("button", {className:"song", onClick:() => setPlay(true)}, "♪ Play the song")),
     h("span", {className:"tag"}, letter.feeling)));
 }
 
@@ -54,11 +76,20 @@ function Composer({open, draft, setDraft, onPost, onClose}) {
     if (!open && d.open) d.close();
   }, [open]);
   const set = k => e => setDraft({...draft, [k]: e.target.value});
+  async function pick(e) {
+    const f = e.target.files[0]; if (!f) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return setErrors(x => ({...x, pic:"Please choose a JPG, PNG or WebP photo."}));
+    try {
+      const b = await shrink(f), url = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b); });
+      setErrors(x => ({...x, pic:""})); setDraft(d => ({...d, pic:{blob:b, url}}));
+    } catch (x) { setErrors(y => ({...y, pic:"That photo couldn’t be read. Try another."})); }
+  }
   function check(e) {
     e.preventDefault();
     const bad = {};
     if (!draft.name.trim()) bad.name = "Add a first name.";
     if (!draft.feeling) bad.feeling = "Choose a feeling.";
+    if (draft.song.trim() && !parseSong(draft.song)) bad.song = "Paste a YouTube or Spotify link, or leave this empty.";
     if (!draft.message.trim()) bad.message = "Write your letter. Spaces alone don’t count.";
     setErrors(bad);
     const first = Object.keys(bad)[0];
@@ -67,7 +98,7 @@ function Composer({open, draft, setDraft, onPost, onClose}) {
   function post() {
     if (lock.current) return;
     lock.current = true;
-    onPost({id:crypto.randomUUID ? crypto.randomUUID() : "mine-" + Date.now(), name:draft.name.trim(), feeling:draft.feeling, message:draft.message.trim()});
+    onPost({id:crypto.randomUUID ? crypto.randomUUID() : "mine-" + Date.now(), name:draft.name.trim(), feeling:draft.feeling, message:draft.message.trim(), photo:draft.pic ? draft.pic.url : undefined, song:draft.song.trim() || undefined, _blob:draft.pic ? draft.pic.blob : undefined});
   }
   const field = (k, label, control) => h("label", {className:"field"}, label, control,
     errors[k] && h("span", {className:"error", id:k+"-err", role:"alert"}, errors[k]));
@@ -77,7 +108,7 @@ function Composer({open, draft, setDraft, onPost, onClose}) {
     h("h2", {id:"dlg-title"}, review ? "Review your letter" : "Write a letter"),
     review
       ? h(Fragment, null,
-          h("ul", {className:"preview"}, h(Card, {key:"p", letter:{...draft, id:"preview", name:draft.name.trim(), message:draft.message.trim()}})),
+          h("ul", {className:"preview"}, h(Card, {key:"p", letter:{...draft, photo:draft.pic ? draft.pic.url : undefined, song:draft.song.trim() || undefined, id:"preview", name:draft.name.trim(), message:draft.message.trim()}})),
           h("p", {className:"note"}, live ? (mod ? "It will show here at once and be sent for review. It appears for everyone once approved." : "It will show here and be shared with everyone straight away.") : "This letter will appear only in this browser, on this device. Nobody else can see it."),
           h("div", {className:"actions"},
             h("button", {type:"button", className:"btn ghost", onClick:() => setReview(false), autoFocus:true}, "Edit"),
@@ -88,7 +119,12 @@ function Composer({open, draft, setDraft, onPost, onClose}) {
           field("feeling", "Feeling", h("select", props("feeling"), h("option", {value:""}, "Choose one"), FEELINGS.map(f => h("option", {key:f}, f)))),
           field("message", "Your letter", h("textarea", {...props("message"), maxLength:500, rows:6})),
           h("div", {className:"count"}, `${draft.message.length} / 500 characters`),
-          h("p", {className:"note"}, "For everyone’s privacy, leave out surnames, phone numbers and identifying details."),
+          field("pic", "Photo (optional)", h("input", {type:"file", accept:"image/jpeg,image/png,image/webp", onChange:pick})),
+          draft.pic && h("div", {className:"thumb"}, h("img", {src:draft.pic.url, alt:"Your chosen photo"}), h("button", {type:"button", className:"link", onClick:() => setDraft({...draft, pic:null})}, "Remove photo")),
+          h("label", {className:"field"}, "Song link (optional, YouTube or Spotify)",
+            h("input", {name:"song", type:"url", value:draft.song, onChange:set("song"), placeholder:"Paste a Hindi or Bollywood song link", "aria-invalid":!!errors.song, "aria-describedby":errors.song ? "song-err" : undefined}),
+            errors.song && h("span", {className:"error", id:"song-err", role:"alert"}, errors.song)),
+          h("p", {className:"note"}, "For everyone’s privacy, leave out surnames, phone numbers and identifying details. Share a photo only if it’s yours to share, and avoid children’s faces, ID cards and house numbers. Photos are stripped of location data."),
           h("button", {className:"btn", type:"submit"}, "Review my letter")));
 }
 
@@ -97,13 +133,13 @@ function App() {
   const [remote, setRemote] = useState([]);
   useEffect(() => {
     if (!live) return;
-    fetch(C.supabaseUrl + "/rest/v1/letters?select=id,name,feeling,message&status=eq.approved&order=created_at.desc&limit=500", {headers:hdr})
-      .then(r => r.ok ? r.json() : []).then(d => Array.isArray(d) && setRemote(d.filter(l => l && typeof l.name === "string" && typeof l.message === "string" && FEELINGS.includes(l.feeling)))).catch(() => {});
+    fetch(C.supabaseUrl + "/rest/v1/letters?select=id,name,feeling,message,photo_path,song_url&status=eq.approved&order=created_at.desc&limit=500", {headers:hdr})
+      .then(r => r.ok ? r.json() : []).then(d => Array.isArray(d) && setRemote(d.map(fixRemote).filter(l => l && typeof l.name === "string" && typeof l.message === "string" && FEELINGS.includes(l.feeling)))).catch(() => {});
   }, []);
   const [q, setQ] = useState("");
   const [feeling, setFeeling] = useState("");
   const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState({name:"",feeling:"",message:""});
+  const [draft, setDraft] = useState({name:"",feeling:"",message:"",song:"",pic:null});
   const [fresh, setFresh] = useState("");
   const [status, setStatus] = useState("");
   const opener = useRef(null);
@@ -114,18 +150,25 @@ function App() {
   const close = () => { setOpen(false); setTimeout(() => opener.current && opener.current.focus({preventScroll:true})); };
   const reset = () => { setQ(""); setFeeling(""); };
   function post(letter) {
-    const next = [letter, ...mine];
+    const next = [{...letter, _blob:undefined}, ...mine];
     let saved = true;
     try { localStorage.setItem(KEY, JSON.stringify(next)); } catch (e) { saved = false; }
     opener.current = null;
     setMine(next); reset(); setOpen(false); setFresh(letter.id);
-    setDraft({name:"",feeling:"",message:""});
+    setDraft({name:"",feeling:"",message:"",song:"",pic:null});
     if (live) {
       setStatus("Sending your letter…");
-      fetch(C.supabaseUrl + "/rest/v1/letters", {method:"POST", headers:{...hdr, "Content-Type":"application/json", Prefer:"return=minimal"},
-        body:JSON.stringify({id:letter.id, name:letter.name, feeling:letter.feeling, message:letter.message, status:mod ? "pending" : "approved"})})
-        .then(r => { if (!r.ok) throw 0; setStatus(mod ? "Your letter was sent for review. It shows on this device now and will appear for everyone once approved." : "Your letter is now live for everyone."); })
-        .catch(() => setStatus("Your letter is showing on this device, but it couldn’t be sent to the shared archive."));
+      (async () => {
+        let path = null;
+        if (letter._blob) { try { const u = await fetch(C.supabaseUrl + "/storage/v1/object/letter-photos/" + letter.id + ".jpg", {method:"POST", headers:{...hdr, "Content-Type":"image/jpeg"}, body:letter._blob}); if (u.ok) path = letter.id + ".jpg"; } catch (e) {} }
+        const pending = mod || !!path;
+        try {
+          const r = await fetch(C.supabaseUrl + "/rest/v1/letters", {method:"POST", headers:{...hdr, "Content-Type":"application/json", Prefer:"return=minimal"},
+            body:JSON.stringify({id:letter.id, name:letter.name, feeling:letter.feeling, message:letter.message, photo_path:path, song_url:letter.song || null, status:pending ? "pending" : "approved"})});
+          if (!r.ok) throw 0;
+          setStatus((pending ? "Your letter was sent for review. It shows on this device now and will appear for everyone once approved." : "Your letter is now live for everyone.") + (letter._blob && !path ? " Your photo couldn’t be uploaded, so it shows only on this device." : ""));
+        } catch (e) { setStatus("Your letter is showing on this device, but it couldn’t be sent to the shared archive."); }
+      })();
     } else setStatus(saved ? "Your letter has been added on this device." : "Your letter is showing for this visit, but this browser couldn’t save it.");
   }
   useEffect(() => {
