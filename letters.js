@@ -1,8 +1,7 @@
-// 150 original, fictional letters written for this project. Format: name|feeling|letter
+// 179 original, fictional letters written for this project. Format: name|feeling|letter
 // L Love, O Longing, F Friendship, G Gratitude, R Regret, X Grief, H Hope
 (function(){
 const punjabi = `
-Gurleen|F|Mummy still calls the chipped blue mug ‘Gurleen wala cup.’ Three houses and one kitchen renovation later, apparently you still live here.
 Ekam|R|ਉਸ ਦਿਨ ਤੂੰ ਪੁੱਛਿਆ ਸੀ, ‘ਚਾਹ ਪੀਣੀ ਏ?’ I said I had a train to catch. It was the first time in my life I got to the station early. I wish I’d had the chai.
 Harnoor|L|You fold my dupatta corner to corner while arguing with me. I have started leaving it crumpled, and picking small fights. Please never notice.
 Jasleen|O|The Activa you taught me on has been sold. I still slow down at the gurdwara turn, waiting for you to scream “brake, pagal!” No one else has ever trusted my brakes so little.
@@ -154,9 +153,40 @@ Mansi|F|We promised to grow old on the same verandah. Start looking at verandahs
 Tushar|R|You invited me to your sister’s wedding in Meerut. I sent an emoji and money. You wanted me to dance.
 Payal|X|Your ringtone played in a shop in Bareilly. I stood there holding detergent until it stopped.
 Faiz|G|You saved me the corner seat at the library all exam season. You said it was coincidence, every single day for a month.`;
+const extra = `
+Kavita|G|Didi, you sold your bangles for my coaching fees and said they pinched. I am a teacher now. Every student I scold, I am secretly scolding on your behalf.
+Radhika|L|You hum Kishore Kumar while chopping onions and cry anyway. I tell you it’s the onions. I would like to keep believing that for another forty years.
+Sunaina|R|I told Papa about your boyfriend to win one argument. I lost the sister instead. Come home. I’ll say it was me who lied.
+Tanvi|F|We shared one umbrella on the Mumbai local platform for three years. I’m dry now, and I hate it.
+Vaishnavi|G|Ajji, you drew kolam on the doorstep every morning. My flat has no doorstep. I draw it on the lift floor with rice flour and let the neighbours wonder.
+Pallavi|O|Pune winters smell like your coffee flask. I walked behind a stranger carrying the same one for two whole lanes.
+Rashmi|H|You said you’d never write again after the rejection. Yesterday I found three pages on your desk. I put the paperweight back exactly where it was.
+Sharmila|X|Maa, the sewing machine still has your thread in it, half a hem unfinished. We cannot decide who is allowed to finish it.
+Madhuri|F|You laughed through my whole badly sung ghazal at the college fest. I have never been so humiliated or so well supported.
+Gayatri|R|I skipped your Bharatanatyam arangetram for a cricket final. India lost. So did I. I have watched your video thirty times since.
+Ishita|L|You text ‘reached?’ every night without fail. I have started getting nervous on the nights you forget.
+Jhanvi|G|You shared your tiffin when I forgot mine, then pretended you hated sabzi. Aloo-gobhi has never tasted so much like friendship.
+Bindiya|H|Bhabhi, the shop is yours now in every way but the board. Let me paint your name on it before Diwali.
+Charulata|X|Nani, I finally made your luchi. They puffed. I stood alone in the kitchen cheering, and no one answered.
+Trisha|F|You called me at 3 a.m. in Kolkata to say the rain smelled like our school. I opened my window. It did.
+Poorvi|R|I corrected your Hindi in front of everyone. You never raised your hand again. I would give a lot to hear one wrong word from you now.
+Ruchi|O|Whenever the Ganga aarti begins in Haridwar, I look for your yellow dupatta in the crowd. It’s always someone else’s.
+Sarika|G|You brought rajma-chawal to the hospital on day four, when everyone had stopped asking what we needed. Thank you for never asking.
+Divya|H|You keep saying you’re too old to learn swimming. The pool is ten metres. I will stand in the shallow end, shouting.
+Lavanya|L|You hold the idli plate steady while I take the photo. Fifteen years married and I still post it as ‘my favourite person’.
+Nalini|F|We swapped saris at your sister’s wedding by mistake. I still wear yours. I take the compliments and tell no one whose it is.
+Yamini|X|Thatha, your veena has gathered dust and one stubborn lizard. We named him after you, and now nobody can bear to remove him.
+Vinay|R|I laughed at your first pair of glasses. You laughed with me. I have regretted my laughter and admired yours ever since.
+Pranav|F|You took the blame for the broken car window and let Papa think it was a cricket ball. He keeps that ball on the shelf, as evidence.
+Harish|G|Bhaiya, you said the ticket was extra, but I saw the receipt. Thank you for ironing my first interview shirt on your day off.
+Naveen|O|The Hyderabad biryani place has the same table, the same waiter and nobody to complain about the spice with.
+Rajat|H|You’ve applied six times. The seventh form is already filled in my handwriting, because you refuse to believe that you can.
+Tarun|L|I proposed in a dosa queue. You said yes before the dosa arrived. Best decision either of us has made.
+Mukesh|X|Papa, the Murphy radio still plays one station. Chhotu moved the dial once and the whole house shouted until he put it back.
+Suraj|G|You carried my bag up four floors in Nainital when my knee gave out, then swore it was light. It was full of books.`;
 const read = s => s.trim().split("\n").map(x => x.split("|"));
-const a = read(punjabi), b = read(others), c = read(more), out = [];
-for (let i = 0; i < Math.max(a.length, b.length, c.length); i++) [a[i], b[i], c[i]].forEach(x => x && out.push({id:"seed-"+x[0].toLowerCase(), name:x[0], feeling:{L:"Love",O:"Longing",F:"Friendship",G:"Gratitude",R:"Regret",X:"Grief",H:"Hope"}[x[1]], message:x[2]}));
+const a = read(punjabi), b = read(others), c = read(more), d = read(extra), out = [];
+for (let i = 0; i < Math.max(a.length, b.length, c.length, d.length); i++) [a[i], b[i], c[i], d[i]].forEach(x => x && out.push({id:"seed-"+x[0].toLowerCase(), name:x[0], feeling:{L:"Love",O:"Longing",F:"Friendship",G:"Gratitude",R:"Regret",X:"Grief",H:"Hope"}[x[1]], message:x[2]}));
 window.DDK_LETTERS = out;
 window.DDK_PUNJABI = a.length;
 })();
