@@ -41,6 +41,8 @@ function Art({id}) {
   const html = `<rect width="200" height="150" fill="${a}"/>${hrt(14 + n % 30, 10, .6, e)}${hrt(150 + (n >>> 4) % 30, 12, .5, e)}${hrt(110 + (n >>> 7) % 20, 6, .4, b)}${SCENES[(n >>> 2) % 6](a, b, e, d)}`;
   return h("svg", {className:"pic art", viewBox:"0 0 200 150", role:"img", "aria-label":"A cartoon love illustration", dangerouslySetInnerHTML:{__html:html}});
 }
+let CATS = [];
+const catUrl = id => "https://cataas.com/cat/" + id + "?width=640&height=480";
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function loadMine() {
@@ -64,7 +66,7 @@ const Petals = () => h("div", {className:"petals", "aria-hidden":true}, Array.fr
   h("i", {key:i, style:{left:(i*47%100)+"%", animationDuration:(9+i%7*2)+"s", animationDelay:-(i*1.7)+"s", scale:String(.6+(i%4)*.2)}})));
 
 function Card({letter, fresh}) {
-  const ref = useRef(), [play, setPlay] = useState(false), sg = letter.song && parseSong(letter.song), isSeed = letter.id.startsWith("seed-"), song0 = isSeed && seedSong(letter);
+  const ref = useRef(), [play, setPlay] = useState(false), sg = letter.song && parseSong(letter.song), [broken, setBroken] = useState(false), isSeed = letter.id.startsWith("seed-"), song0 = isSeed && seedSong(letter);
   useLayoutEffect(() => {
     const el = ref.current, wrap = el.parentNode;
     const size = () => wrap.style.gridRowEnd = "span " + Math.ceil((el.offsetHeight + parseFloat(getComputedStyle(wrap).paddingTop) + 26) / 4);
@@ -80,8 +82,12 @@ function Card({letter, fresh}) {
     h("h3", {dir:"auto"}, letter.name),
     h("p", {className:"msg", dir:"auto"}, letter.message),
     letter.photo && h("img", {className:"pic", src:letter.photo, alt:"A photo shared with this letter", loading:"lazy"}),
-    isSeed && h(Art, {id:letter.id}),
-    isSeed && h("a", {className:"song", href:"https://www.youtube.com/results?search_query=" + encodeURIComponent(song0.title + " " + song0.artist), target:"_blank", rel:"noopener noreferrer"}, "♪ " + song0.title + " · " + song0.artist),
+    !letter.photo && letter.id !== "preview" && (CATS.length && !broken
+      ? h("img", {className:"pic cat", src:catUrl(CATS[hash(letter.id) % CATS.length]), alt:"A cute cat", loading:"lazy", onError:() => setBroken(true)})
+      : isSeed && h(Art, {id:letter.id})),
+    isSeed && h("div", {className:"songrow"}, h("span", null, "♪ " + song0.title + " · " + song0.artist),
+      h("a", {href:"https://www.youtube.com/results?search_query=" + encodeURIComponent(song0.title + " " + song0.artist), target:"_blank", rel:"noopener noreferrer"}, "Play on YouTube"),
+      h("a", {href:"https://open.spotify.com/search/" + encodeURIComponent(song0.title + " " + song0.artist), target:"_blank", rel:"noopener noreferrer"}, "Play on Spotify")),
     sg && (play ? h("iframe", {className:"embed" + (sg.yt ? " yt" : ""), src:sg.src, title:"Song for " + letter.name, allow:"autoplay; encrypted-media", loading:"lazy"})
       : h("button", {className:"song", onClick:() => setPlay(true)}, "♪ Play the song")),
     h("span", {className:"tag"}, letter.feeling)));
@@ -151,6 +157,13 @@ function Composer({open, draft, setDraft, onPost, onClose}) {
 
 function App() {
   const [mine, setMine] = useState(loadMine);
+  const [, setCatsReady] = useState(0);
+  useEffect(() => {
+    fetch("https://cataas.com/api/cats?tags=cute&limit=150").then(r => r.ok ? r.json() : []).then(d => {
+      CATS = (Array.isArray(d) ? d : []).filter(c => c && (c.id || c._id) && !/gif/.test(c.mimetype || "")).map(c => c.id || c._id);
+      setCatsReady(CATS.length);
+    }).catch(() => {});
+  }, []);
   const [remote, setRemote] = useState([]);
   useEffect(() => {
     if (!live) return;
@@ -236,7 +249,7 @@ function App() {
       h("section", {className:"about"},
         h("h2", null, "About this box"),
         h("p", null, "Some words arrive late, and some never leave. Dil De Khat keeps them in one place, addressed only by first name."),
-        h("p", {className:"note"}, "The opening 150 letters are fictional, written for this project. " + (live ? (mod ? "Letters you post are reviewed before they join the archive." : "Letters you post join the shared archive.") : "Letters you post stay in your own browser.") + "")),
+        h("p", {className:"note"}, "The opening 179 letters are fictional, written for this project. Cat photos are from cataas.com. " + (live ? (mod ? "Letters you post are reviewed before they join the archive." : "Letters you post join the shared archive.") : "Letters you post stay in your own browser.") + "")),
       h("section", {className:"invite"},
         h("h2", null, "Is there something you never said?"),
         h("button", {className:"btn", onClick:write}, "Write a letter"))),
