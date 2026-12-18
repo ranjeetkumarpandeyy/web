@@ -110,4 +110,10 @@ html,body{overflow-x:clip}
   .hero {flex-wrap:wrap;gap:10px}
   .cat-postcard {flex-basis:180px;margin:3px auto 15px;padding-bottom:13px}
 }
-.delete-note {display:block;margin-top:10px;font-size:.9rem}
+.delete-note {
+  display:flex; align-items:center; gap:.45em; margin-top:12px;
+  padding:7px 12px; border:1px solid #86455b; border-radius:6px;
+  color:#702c46; background:var(--sheet); font-size:.9rem; cursor:pointer;
+}
+.delete-note:hover {background:#ffedf1}
+.delete-note:disabled {opacity:.55;cursor:wait}

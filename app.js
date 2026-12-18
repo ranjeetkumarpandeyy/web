@@ -141,7 +141,8 @@ function Card({letter, fresh, removeLabel, onRemove, busy}) {
       : h(Art, {id:letter.id})),
     (song0 || sg) && h(LetterPlayer, {id:letter.id, name:letter.name, song:song0, embed:sg}),
     h("span", {className:"tag"}, letter.feeling),
-    onRemove && h("button", {type:"button", className:"link delete-note", disabled:busy, onClick:onRemove}, removeLabel)));
+    onRemove && h("button", {type:"button", className:"delete-note", disabled:busy, onClick:onRemove},
+      removeLabel === "Delete my letter" && h("span", {"aria-hidden":true}, "🗑️"), removeLabel)));
 }
 
 function Composer({open, draft, setDraft, onPost, onClose}) {
@@ -230,8 +231,32 @@ function App() {
   const [remote, setRemote] = useState([]);
   useEffect(() => {
     if (!live) return;
-    fetch(C.supabaseUrl + "/rest/v1/letters?select=id,name,feeling,message,photo_path,song_url&status=eq.approved&order=created_at.desc&limit=500", {headers:hdr})
-      .then(r => r.ok ? r.json() : []).then(d => Array.isArray(d) && setRemote(d.map(fixRemote).filter(l => l && typeof l.name === "string" && typeof l.message === "string" && FEELINGS.includes(l.feeling)))).catch(() => {});
+    const controller = new AbortController();
+    let loading = false;
+    async function refresh() {
+      if (document.hidden || loading) return;
+      loading = true;
+      try {
+        const response = await fetch(C.supabaseUrl + "/rest/v1/letters?select=id,name,feeling,message,photo_path,song_url&status=eq.approved&order=created_at.desc&limit=500", {
+          headers:hdr, cache:"no-store", signal:controller.signal
+        });
+        if (!response.ok) return;
+        const rows = await response.json();
+        if (Array.isArray(rows)) setRemote(rows.map(fixRemote).filter(l => l && typeof l.name === "string" && typeof l.message === "string" && FEELINGS.includes(l.feeling)));
+      } catch {
+        // Keep the last successful archive until the next refresh.
+      } finally { loading = false; }
+    }
+    refresh();
+    const timer = setInterval(refresh, 30000);
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("focus", refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("focus", refresh);
+      controller.abort();
+    };
   }, []);
   const [q, setQ] = useState("");
   const [feeling, setFeeling] = useState("");
@@ -258,7 +283,7 @@ function App() {
   async function remove(letter) {
     const legacy = live && !letter.secret;
     if (!window.confirm(legacy ? "Hide this older letter on this device? Any shared copy stays in the archive."
-      : "Delete your letter to " + letter.name + " and its attached photo?")) return;
+      : "Delete your letter to " + letter.name + (live ? " from the public archive" : " from this device") + "? This also removes any attached photo.")) return;
     markBusy(letter.id, true);
     try {
       if (live && letter.secret) {
@@ -275,7 +300,7 @@ function App() {
       const next = loadMine().filter(l => l.id !== letter.id);
       localStorage.setItem(KEY, JSON.stringify(next)); setMine(next);
       setRemote(rows => rows.filter(l => l.id !== letter.id));
-      setStatus(legacy ? "Letter hidden on this device." : "Your letter was deleted.");
+      setStatus(legacy ? "Letter hidden on this device." : live ? "Your letter was deleted from the public archive." : "Your letter was deleted from this device.");
     } catch { setStatus("Deletion could not be confirmed. Please try again."); }
     finally { markBusy(letter.id, false); }
   }
