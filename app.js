@@ -325,7 +325,7 @@ function App() {
     flight ? h("div", {key:flight, className:"flight", "aria-hidden":true}, "💌") : null,
     h("button", {className:"motion", "aria-pressed":still, onClick:() => setStill(!still)}, still ? "Play motion" : "Pause motion"),
     h("header", {className:"bar"},
-      h("a", {href:"#top", className:"brand"}, "Dil De Khat ", h("span", {lang:"pa"}, "/ ਦਿਲ ਦੇ ਖ਼ਤ")),
+      h("a", {href:"#top", className:"brand"}, "Unshared feelings ", h("span", {lang:"hi"}, "/ तुम बिन कैसे ?")),
       h("nav", null, h("a", {href:"#letters"}, "Read letters"), h("button", {className:"btn", onClick:write}, "Write a letter"))),
     h("main", {id:"top"},
       h("section", {className:"hero"},
@@ -353,12 +353,12 @@ function App() {
               h("button", {className:"btn ghost", onClick:reset}, "Show all letters"))),
       h("section", {className:"about"},
         h("h2", null, "About this box"),
-        h("p", null, "Some words arrive late, and some never leave. Dil De Khat keeps them in one place, addressed only by first name."),
+        h("p", null, "Some words arrive late, and some never leave. This archive keeps them in one place, addressed only by first name."),
         h("p", {className:"note"}, "The opening 179 letters are fictional, written for this project. Cat photos courtesy of CATAAS, alongside kitten portraits created for this archive. " + (live ? (mod ? "Letters you post are reviewed before they join the archive." : "Letters you post join the shared archive.") : "Letters you post stay in your own browser.") + "")),
       h("section", {className:"invite"},
         h("h2", null, "Is there something you never said?"),
         h("button", {className:"btn", onClick:write}, "Write a letter"))),
-    h("footer", null, "Dil De Khat · ", h("span", {lang:"pa"}, "ਦਿਲ ਦੇ ਖ਼ਤ"), creator && h("div", null, "Made by " + creator)),
+    h("footer", null, "Unshared feelings / ", h("span", {lang:"hi"}, "तुम बिन कैसे ?"), creator && h("div", null, "Made by " + creator)),
     h("div", {className:"toast" + (status ? " on" : ""), role:"status"}, status),
     h(Composer, {open, draft, setDraft, onPost:post, onClose:close}));
 }
