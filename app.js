@@ -22,6 +22,25 @@ const shrink = file => new Promise((ok, no) => {
     URL.revokeObjectURL(u); c.toBlob(b => b ? ok(b) : no(), "image/jpeg", .8); };
   img.onerror = no; img.src = u;
 });
+const hash = s => [...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
+const WARM = ["Pehla Nasha|Udit Narayan","Kuch Kuch Hota Hai|Udit Narayan","Tujhe Dekha Toh|Kumar Sanu","Tujh Mein Rab Dikhta Hai|Roop Kumar Rathod","Humsafar|Akhil Sachdeva","Dil Diyan Gallan|Atif Aslam","Raataan Lambiyan|Jubin Nautiyal","Kesariya|Arijit Singh","Tum Se Hi|Mohit Chauhan","Ek Ladki Ko Dekha Toh|Kumar Sanu","Yeh Ishq Hai|Shreya Ghoshal","Jashn-E-Bahaara|Javed Ali","Tera Ban Jaunga|Akhil Sachdeva","Kabira|Tochi Raina","Gerua|Arijit Singh","Tum Hi Ho|Arijit Singh"];
+const ACHE = ["Channa Mereya|Arijit Singh","Ae Dil Hai Mushkil|Arijit Singh","Lag Jaa Gale|Lata Mangeshkar","Kal Ho Naa Ho|Sonu Nigam","Tum Mile|Neeraj Shridhar","Phir Le Aya Dil|Arijit Singh","Ajab Si|KK","Tose Naina|Arijit Singh","Ve Kamleya|Arijit Singh","Hawayein|Arijit Singh","Agar Tum Saath Ho|Alka Yagnik","Tere Bina|A. R. Rahman","Tujhe Kitna Chahne Lage|Arijit Singh","Raabta|Arijit Singh"];
+const PAL = [["#ffd9e3","#fff","#ff5d8f","#7a1f43"],["#ffeab8","#fff","#f2a20c","#6b3a00"],["#d6e6ff","#fff","#ff6b9a","#23407a"],["#d9f2df","#fff","#ff7aa2","#1f5a3a"],["#e6dbff","#fff","#ff6fae","#47276e"],["#ffdcc8","#fff","#e8505b","#6b2a1a"]];
+const hrt = (x, y, s, f) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 6C-8-6-22 2-12 14L0 24 12 14C22 2 8-6 0 6Z" fill="${f}"/>`;
+const SCENES = [
+  (a, b, e, d) => `<g fill="${b}" stroke="${d}" stroke-width="3"><path d="M45 85h45v28q0 14-22 14t-23-14z"/><path d="M110 85h45v28q0 14-22 14t-23-14z"/></g><g fill="none" stroke="${d}" stroke-width="3" stroke-linecap="round"><path d="M90 92q14 0 12 12t-12 9M155 92q14 0 12 12t-12 9M62 108q5 5 10 0M127 108q5 5 10 0"/></g><g fill="${d}"><circle cx="58" cy="100" r="2.5"/><circle cx="76" cy="100" r="2.5"/><circle cx="123" cy="100" r="2.5"/><circle cx="141" cy="100" r="2.5"/></g>${hrt(88,38,1.1,e)}<path d="M67 78q-6-8 0-14M133 78q6-8 0-14" stroke="${b}" stroke-width="3" fill="none"/>`,
+  (a, b, e, d) => `<path d="M60 18l22 25-22 42-22-42z" fill="${b}" stroke="${d}" stroke-width="2.5"/><path d="M140 38l20 22-20 38-20-38z" fill="${e}" stroke="${d}" stroke-width="2.5"/><path d="M60 85q30 35 45 65M140 98q-15 30-35 52" stroke="${d}" fill="none" stroke-width="2"/>${hrt(53,34,.55,e)}${hrt(133,52,.5,b)}<circle cx="40" cy="120" r="14" fill="${b}"/><circle cx="165" cy="125" r="10" fill="${b}"/>`,
+  (a, b, e, d) => `<path d="M15 112h170" stroke="${d}" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="88" r="23" fill="${b}" stroke="${d}" stroke-width="2.5"/><circle cx="120" cy="88" r="23" fill="${e}" stroke="${d}" stroke-width="2.5"/><g fill="${d}"><circle cx="72" cy="83" r="3"/><circle cx="128" cy="83" r="3"/></g><path d="M97 92l3-4 3 4-3 3z" fill="#ffb703"/><g fill="${e}" opacity=".5"><circle cx="68" cy="94" r="4"/><circle cx="132" cy="94" r="4"/></g>${hrt(88,28,1,e)}`,
+  (a, b, e, d) => `<circle cx="155" cy="35" r="18" fill="${b}"/><circle cx="164" cy="30" r="16" fill="${a}"/><g fill="${b}"><circle cx="30" cy="30" r="2"/><circle cx="70" cy="22" r="1.6"/><circle cx="120" cy="30" r="2"/></g><rect x="48" y="68" width="104" height="66" rx="7" fill="${b}" stroke="${d}" stroke-width="3"/><path d="M50 72l50 38 50-38" fill="none" stroke="${d}" stroke-width="3"/>${hrt(88,92,1,e)}`,
+  (a, b, e, d) => `<g fill="#f2a20c" stroke="#a65d00" stroke-width="2"><circle cx="72" cy="66" r="20"/><circle cx="104" cy="52" r="23"/><circle cx="137" cy="68" r="19"/></g><g fill="#c76a00"><circle cx="72" cy="66" r="6"/><circle cx="104" cy="52" r="7"/><circle cx="137" cy="68" r="6"/></g><path d="M72 86l28 48M104 75v59M137 87l-30 47" stroke="#4b8a3c" stroke-width="4" stroke-linecap="round"/>${hrt(88,118,1,e)}<path d="M86 128q-8 0-12 6" stroke="${d}" fill="none" stroke-width="2"/>`,
+  (a, b, e, d) => `<path d="M32 78a68 52 0 0 1 136 0z" fill="${e}" stroke="${d}" stroke-width="3"/><path d="M100 78v38" stroke="${d}" stroke-width="3"/><circle cx="82" cy="118" r="13" fill="${b}" stroke="${d}" stroke-width="2.5"/><circle cx="118" cy="118" r="13" fill="${b}" stroke="${d}" stroke-width="2.5"/><g fill="${d}"><circle cx="78" cy="116" r="2"/><circle cx="86" cy="116" r="2"/><circle cx="114" cy="116" r="2"/><circle cx="122" cy="116" r="2"/></g><g stroke="${b}" stroke-width="2.5" stroke-linecap="round"><path d="M25 95l-4 12M175 90l-4 12M50 100l-4 12M155 105l-4 12"/></g>${hrt(88,92,.45,b)}`
+];
+const seedSong = l => { const p = (/^(Longing|Regret|Grief)$/.test(l.feeling) ? ACHE : WARM), s = p[hash(l.name + "s") % p.length].split("|"); return {title:s[0], artist:s[1]}; };
+function Art({id}) {
+  const n = hash(id), [a, b, e, d] = PAL[n % 6];
+  const html = `<rect width="200" height="150" fill="${a}"/>${hrt(14 + n % 30, 10, .6, e)}${hrt(150 + (n >>> 4) % 30, 12, .5, e)}${hrt(110 + (n >>> 7) % 20, 6, .4, b)}${SCENES[(n >>> 2) % 6](a, b, e, d)}`;
+  return h("svg", {className:"pic art", viewBox:"0 0 200 150", role:"img", "aria-label":"A cartoon love illustration", dangerouslySetInnerHTML:{__html:html}});
+}
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function loadMine() {
@@ -45,7 +64,7 @@ const Petals = () => h("div", {className:"petals", "aria-hidden":true}, Array.fr
   h("i", {key:i, style:{left:(i*47%100)+"%", animationDuration:(9+i%7*2)+"s", animationDelay:-(i*1.7)+"s", scale:String(.6+(i%4)*.2)}})));
 
 function Card({letter, fresh}) {
-  const ref = useRef(), [play, setPlay] = useState(false), sg = letter.song && parseSong(letter.song);
+  const ref = useRef(), [play, setPlay] = useState(false), sg = letter.song && parseSong(letter.song), isSeed = letter.id.startsWith("seed-"), song0 = isSeed && seedSong(letter);
   useLayoutEffect(() => {
     const el = ref.current, wrap = el.parentNode;
     const size = () => wrap.style.gridRowEnd = "span " + Math.ceil((el.offsetHeight + parseFloat(getComputedStyle(wrap).paddingTop) + 26) / 4);
@@ -61,6 +80,8 @@ function Card({letter, fresh}) {
     h("h3", {dir:"auto"}, letter.name),
     h("p", {className:"msg", dir:"auto"}, letter.message),
     letter.photo && h("img", {className:"pic", src:letter.photo, alt:"A photo shared with this letter", loading:"lazy"}),
+    isSeed && h(Art, {id:letter.id}),
+    isSeed && h("a", {className:"song", href:"https://www.youtube.com/results?search_query=" + encodeURIComponent(song0.title + " " + song0.artist), target:"_blank", rel:"noopener noreferrer"}, "♪ " + song0.title + " · " + song0.artist),
     sg && (play ? h("iframe", {className:"embed" + (sg.yt ? " yt" : ""), src:sg.src, title:"Song for " + letter.name, allow:"autoplay; encrypted-media", loading:"lazy"})
       : h("button", {className:"song", onClick:() => setPlay(true)}, "♪ Play the song")),
     h("span", {className:"tag"}, letter.feeling)));
