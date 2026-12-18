@@ -2,7 +2,7 @@
 // L Love, O Longing, F Friendship, G Gratitude, R Regret, X Grief, H Hope
 (function(){
 const punjabi = `
-Parul|R|ਉਸ ਦਿਨ ਤੂੰ ਪੁੱਛਿਆ ਸੀ, ‘ਚਾਹ ਪੀਣੀ ਏ?’ I said I had a train to catch. It was the first time in my life I got to the station early. I wish I’d had the chai.
+Akshita|R|ਉਸ ਦਿਨ ਤੂੰ ਪੁੱਛਿਆ ਸੀ, ‘ਚਾਹ ਪੀਣੀ ਏ?’ I said I had a train to catch. It was the first time in my life I got to the station early. I wish I’d had the chai.
 Pandey|L|You fold my dupatta corner to corner while arguing with me. I have started leaving it crumpled, and picking small fights. Please never notice.
 Jasleen|O|The Activa you taught me on has been sold. I still slow down at the gurdwara turn, waiting for you to scream “brake, pagal!” No one else has ever trusted my brakes so little.
 Arshdeep|F|You owe me 340 rupees from the canteen. I don’t want it. I want an excuse to call you in Brampton. Pick up on Sunday, even if it’s late there.
@@ -103,7 +103,7 @@ Manav|O|You only fixed my headphones once, on a Delhi Metro. I have been untangl
 Imran|G|You ran after my bus with my tiffin, in one slipper. I was too embarrassed to wave. I’m waving now, fifteen years late.
 Devika|H|The balcony chilli you gave up on has one red one. I’m not plucking it until you visit and admit you were wrong.`;
 const more = `
-Deepika|F|You practised your wedding entry in my hostel corridor with a bedsheet for a lehenga. The real one was lovely. I still prefer the bedsheet, and the girl tripping over it.
+jyoti|F|You practised your wedding entry in my hostel corridor with a bedsheet for a lehenga. The real one was lovely. I still prefer the bedsheet, and the girl tripping over it.
 Shivani|G|At Prayagraj junction my bag tore and you gave me your dupatta to tie it. Your train left first. I still have the dupatta and no way to return it.
 Ankit|R|You wanted to fly kites in Aminabad that Sunday. I had coaching. The coaching taught me nothing I remember, and you moved to Pune on Monday.
 Saurabh|L|You still bring me Mathura pede and pretend they were on the way. Mathura is not on the way to anywhere we live.
