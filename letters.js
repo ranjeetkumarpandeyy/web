@@ -104,7 +104,7 @@ Imran|G|You ran after my bus with my tiffin, in one slipper. I was too embarrass
 Devika|H|The balcony chilli you gave up on has one red one. I’m not plucking it until you visit and admit you were wrong.`;
 const more = `
 jyoti|F|You practised your wedding entry in my hostel corridor with a bedsheet for a lehenga. The real one was lovely. I still prefer the bedsheet, and the girl tripping over it.
-Shivani|G|At Prayagraj junction my bag tore and you gave me your dupatta to tie it. Your train left first. I still have the dupatta and no way to return it.
+deepika|G|At Prayagraj junction my bag tore and you gave me your dupatta to tie it. Your train left first. I still have the dupatta and no way to return it.
 Ankit|R|You wanted to fly kites in Aminabad that Sunday. I had coaching. The coaching taught me nothing I remember, and you moved to Pune on Monday.
 Saurabh|L|You still bring me Mathura pede and pretend they were on the way. Mathura is not on the way to anywhere we live.
 Pratibha|H|Didi, the bank exam is one morning, not your whole life. Amma has made dahi-cheeni. Eat it and go scare that paper.
